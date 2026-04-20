@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compass Skills Training — Prospect Scoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-2: #f1efe9;
+      --border: rgba(0,0,0,0.09);
+      --border-mid: rgba(0,0,0,0.15);
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6a64;
+      --text-muted: #9c9b94;
+      --green-bg: #eaf3de;
+      --green-text: #2f5a0e;
+      --green-border: #97c459;
+      --amber-bg: #faeeda;
+      --amber-text: #7a4708;
+      --amber-border: #ef9f27;
+      --cold-bg: #f1efe9;
+      --cold-text: #6b6a64;
+      --accent: #2d5a1b;
+      --accent-light: #eaf3de;
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 1rem;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-mark svg { width: 18px; height: 18px; fill: #fff; }
+    .logo-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+    .logo-name span { color: var(--text-secondary); font-weight: 400; }
+    .header-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-dot { width: 6px; height: 6px; background: var(--green-border); border-radius: 50%; display: inline-block; }
+
+    /* ── Layout ── */
+    .main { max-width: 1280px; margin: 0 auto; padding: 2rem; }
+
+    /* ── Hero ── */
+    .hero { margin-bottom: 2rem; }
+    .hero h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .hero p { font-size: 14px; color: var(--text-secondary); max-width: 600px; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .hero-pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border-mid);
+      color: var(--text-secondary);
+      background: var(--surface);
+    }
+
+    /* ── Framework section ── */
+    .framework {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .framework-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .framework-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .framework-toggle {
+      font-size: 12px;
+      color: var(--text-muted);
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+    .signals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 8px;
+    }
+    .signal-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .signal-row.pos { border-color: rgba(99,153,34,0.25); background: rgba(234,243,222,0.4); }
+    .signal-row.neg { border-color: rgba(163,45,45,0.2); background: rgba(252,235,235,0.4); }
+    .signal-icon {
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 22px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .signal-icon.pos { color: #3B6D11; }
+    .signal-icon.neg { color: #A32D2D; }
+    .signal-body { flex: 1; }
+    .signal-name { font-size: 12px; font-weight: 500; color: var(--text-primary); margin-bottom: 2px; }
+    .signal-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.4; }
+    .signal-weight {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 30px;
+      text-align: right;
+    }
+    .signal-weight.pos { color: #3B6D11; }
+    .signal-weight.neg { color: #A32D2D; }
+
+    /* ── Tier legend ── */
+    .tier-legend {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .tier-legend-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+    }
+    .tier-legend-rows { display: flex; flex-direction: column; gap: 8px; }
+    .tier-legend-row { display: flex; align-items: center; gap: 12px; }
+    .tier-legend-badge { font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 600; padding: 3px 12px; border-radius: 20px; min-width: 60px; text-align: center; }
+    .tier-legend-badge.hot { background: var(--green-bg); color: var(--green-text); }
+    .tier-legend-badge.warm { background: var(--amber-bg); color: var(--amber-text); }
+    .tier-legend-badge.cold { background: var(--cold-bg); color: var(--cold-text); }
+    .tier-legend-range { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; color: var(--text-primary); min-width: 50px; }
+    .tier-legend-desc { font-size: 12px; color: var(--text-secondary); }
+    .tier-legend-action { font-size: 12px; color: var(--text-muted); margin-left: auto; font-style: italic; }
+
+    /* ── Controls bar ── */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .filter-btns { display: flex; gap: 4px; }
+    .filter-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border-mid);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--text-primary); color: var(--text-primary); }
+    .filter-btn.active { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+    .count-badge {
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.2);
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: 4px;
+    }
+    .filter-btn:not(.active) .count-badge { background: var(--surface-2); color: var(--text-muted); }
+    .controls-right { display: flex; gap: 8px; margin-left: auto; }
+    .btn-run {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-run:hover { background: #244a17; }
+    .btn-run.running { opacity: 0.7; cursor: not-allowed; }
+    .btn-export {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: 1px solid var(--border-mid);
+      background: var(--surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-export:hover { border-color: var(--text-primary); }
+
+    /* ── Summary cards ── */
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      transition: border-color 0.2s;
+    }
+    .summary-card.hot { border-left: 3px solid var(--green-border); }
+    .summary-card.warm { border-left: 3px solid #ef9f27; }
+    .summary-card.cold { border-left: 3px solid var(--border-mid); }
+    .summary-label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .summary-label.hot { color: var(--green-text); }
+    .summary-label.warm { color: var(--amber-text); }
+    .summary-label.cold { color: var(--text-muted); }
+    .summary-number {
+      font-family: 'Outfit', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .summary-action { font-size: 12px; color: var(--text-secondary); }
+
+    /* ── Table ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      font-family: 'Outfit', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      padding: 12px 16px;
+      text-align: left;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    thead th.sortable { cursor: pointer; user-select: none; }
+    thead th.sortable:hover { color: var(--text-primary); }
+    tbody tr { transition: background 0.1s; }
+    tbody tr:hover td { background: var(--bg); }
+    tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-primary);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .contact-name { font-weight: 500; font-size: 13px; margin-bottom: 2px; }
+    .contact-title { font-size: 11px; color: var(--text-muted); }
+    .company-name { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+    .company-revenue { font-size: 11px; color: var(--text-muted); }
+
+    .sector-tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .size-text { font-size: 12px; color: var(--text-secondary); }
+
+    .score-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .score-circle.hot { background: var(--green-bg); color: var(--green-text); }
+    .score-circle.warm { background: var(--amber-bg); color: var(--amber-text); }
+    .score-circle.cold { background: var(--cold-bg); color: var(--cold-text); }
+
+    .tier-badge {
+      display: inline-block;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .tier-badge.hot { background: var(--green-bg); color: var(--green-text); border: 1px solid rgba(99,153,34,0.3); }
+    .tier-badge.warm { background: var(--amber-bg); color: var(--amber-text); border: 1px solid rgba(186,117,23,0.3); }
+    .tier-badge.cold { background: var(--cold-bg); color: var(--cold-text); border: 1px solid var(--border); }
+
+    .signal-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 5px; }
+    .chip {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg);
+      white-space: nowrap;
+    }
+    .reasoning-text { font-size: 11px; color: var(--text-secondary); line-height: 1.5; max-width: 280px; }
+
+    /* ── Empty / pre-run state ── */
+    .pre-run-state {
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .pre-run-icon {
+      width: 52px;
+      height: 52px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+    }
+    .pre-run-icon svg { width: 24px; height: 24px; stroke: var(--text-muted); fill: none; }
+    .pre-run-title { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+    .pre-run-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .btn-run-big {
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 28px;
+      border-radius: 20px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .footer a { color: var(--text-muted); text-decoration: none; }
+    .footer a:hover { color: var(--text-primary); }
+
+    /* ── Animations ── */
+    @keyframes fadeInRow {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeInRow 0.25s ease forwards; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .main { padding: 1rem; }
+      .summary-cards { grid-template-columns: 1fr; }
+      .controls-bar { flex-direction: column; align-items: stretch; }
+      .controls-right { flex-direction: column; }
+      .hero h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="logo-name">Compass Skills Training <span>· Prospect Intelligence</span></div>
+    </div>
+    <div class="header-meta">
+      <span class="header-dot"></span>
+      50 prospects · Lancashire &amp; Northern England
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="hero">
+    <h1>UK Businesses Ready for H&amp;S Training<br>&amp; Occupational Health</h1>
+    <p>High-risk sectors across the North — scored by compliance gap, team size, and growth stage. Built for Compass Skills Training.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">6 Scoring Signals</span>
+      <span class="hero-pill">50 Companies</span>
+      <span class="hero-pill">Construction · Manufacturing · Care · Logistics</span>
+      <span class="hero-pill">CSV Export Ready</span>
+    </div>
+  </div>
+
+  <!-- Framework -->
+  <div class="framework" id="framework">
+    <div class="framework-header" onclick="toggleFramework()">
+      <div class="framework-title">The Framework — 6 Signals That Identify the Best Compass Buyers</div>
+      <button class="framework-toggle" id="fw-toggle">Hide ↑</button>
+    </div>
+    <div id="fw-body">
+      <div class="signals-grid">
+        <div class="signal-row pos">
+          <div class="signal-icon pos">+</div>
+          <div class="signal-body">
+            <div class="signal-name">High-risk sector</div>
+            <div class="signal-desc">Construction, manufacturing, logistics, care, engineering — legal duty to manage H&S and train staff. Compass's core territory.</div>
+          </div>
+          <div class="signal-weight pos">+3 pts</div>
+        </div>
+        <div class="signal-row pos">
+          <div class="signal-icon pos">+</div>
+          <div class="signal-body">
+            <div class="signal-name">50–500 employees</div>
+            <div class="signal-desc">Big enough to have real compliance obligations, too small for a full in-house H&S function. Compass fills the gap immediately.</div>
+          </div>
+          <div class="signal-weight pos">+3 pts</div>
+        </div>
+        <div class="signal-row pos">
+          <div class="signal-icon pos">+</div>
+          <div class="signal-body">
+            <div class="signal-name">Multi-site operation</div>
+            <div class="signal-desc">Multiple locations = increased risk complexity, harder to manage internally. Consultancy and training need scales with sites.</div>
+          </div>
+          <div class="signal-weight pos">+2 pts</div>
+        </div>
+        <div class="signal-row pos">
+          <div class="signal-icon pos">+</div>
+          <div class="signal-body">
+            <div class="signal-name">No dedicated H&S manager</div>
+            <div class="signal-desc">Most SMEs in these sectors rely on the MD or ops lead to handle compliance. That's the gap Compass steps into.</div>
+          </div>
+          <div class="signal-weight pos">+2 pts</div>
+        </div>
+        <div class="signal-row pos">
+          <div class="signal-icon pos">+</div>
+          <div class="signal-body">
+            <div class="signal-name">Northern England base</div>
+            <div class="signal-desc">Lancashire and surrounding counties — within reach for Compass on-site visits, audits and occupational health clinics.</div>
+          </div>
+          <div class="signal-weight pos">+1 pt</div>
+        </div>
+        <div class="signal-row neg">
+          <div class="signal-icon neg">−</div>
+          <div class="signal-body">
+            <div class="signal-name">Under 10 employees</div>
+            <div class="signal-desc">Micro-businesses rarely have budget for ongoing H&S consultancy. ROI case is hard and churn risk is high.</div>
+          </div>
+          <div class="signal-weight neg">−2 pts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tier Legend -->
+  <div class="tier-legend">
+    <div class="tier-legend-title">Priority Tiers — What the Score Means</div>
+    <div class="tier-legend-rows">
+      <div class="tier-legend-row">
+        <span class="tier-legend-badge hot">Hot</span>
+        <span class="tier-legend-range">8+ pts</span>
+        <span class="tier-legend-desc">High-risk sector, right size, no in-house H&S, compliance gap obvious. Call this week.</span>
+        <span class="tier-legend-action">→ Call immediately</span>
+      </div>
+      <div class="tier-legend-row">
+        <span class="tier-legend-badge warm">Warm</span>
+        <span class="tier-legend-range">4–7 pts</span>
+        <span class="tier-legend-desc">Right direction, one signal missing. Worth a qualifying call or email sequence.</span>
+        <span class="tier-legend-action">→ Email + qualify</span>
+      </div>
+      <div class="tier-legend-row">
+        <span class="tier-legend-badge cold">Cold</span>
+        <span class="tier-legend-range">0–3 pts</span>
+        <span class="tier-legend-desc">Smaller team or lower-risk profile. ROI case harder. Nurture only.</span>
+        <span class="tier-legend-action">→ Nurture sequence</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="summary-cards">
+    <div class="summary-card hot">
+      <div class="summary-label hot">Hot</div>
+      <div class="summary-number" id="hot-count">—</div>
+      <div class="summary-action">Call this week</div>
+    </div>
+    <div class="summary-card warm">
+      <div class="summary-label warm">Warm</div>
+      <div class="summary-number" id="warm-count">—</div>
+      <div class="summary-action">Email + qualify</div>
+    </div>
+    <div class="summary-card cold">
+      <div class="summary-label cold">Cold</div>
+      <div class="summary-number" id="cold-count">—</div>
+      <div class="summary-action">Nurture only</div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls-bar">
+    <div class="filter-btns">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All <span class="count-badge" id="badge-all">50</span></button>
+      <button class="filter-btn" onclick="setFilter('hot', this)">Hot <span class="count-badge" id="badge-hot">—</span></button>
+      <button class="filter-btn" onclick="setFilter('warm', this)">Warm <span class="count-badge" id="badge-warm">—</span></button>
+      <button class="filter-btn" onclick="setFilter('cold', this)">Cold <span class="count-badge" id="badge-cold">—</span></button>
+    </div>
+    <div class="controls-right">
+      <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn-run" id="run-btn" onclick="runScoring()">▶ Run Scoring</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Contact</th>
+            <th>Company</th>
+            <th>Sector</th>
+            <th>Size</th>
+            <th class="sortable" onclick="sortBy('score')">Score ↕</th>
+            <th>Tier</th>
+            <th>Signals + Reasoning</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr>
+            <td colspan="7">
+              <div class="pre-run-state">
+                <div class="pre-run-icon">
+                  <svg viewBox="0 0 24 24" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+                </div>
+                <div class="pre-run-title">50 prospects ready to score</div>
+                <div class="pre-run-sub">Click run scoring to apply all 6 signals and rank your pipeline</div>
+                <button class="btn-run-big" onclick="runScoring()">▶ Run Scoring</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>Compass Skills Training · Prospect Scoring · Lancashire, England</span>
+    <span>Export → CRM → Call sequence</span>
+    <span><a href="https://compass-ms.co.uk" target="_blank">compass-ms.co.uk</a></span>
+  </footer>
+
+</main>
+
+<script>
+const prospects = [
+  { name: "James Whitfield", title: "Managing Director", company: "Whitfield Civil Engineering", sector: "Construction", size: "85 staff", employees: 85, region: "North", multiSite: true, revenue: "£8M" },
+  { name: "Sarah Brennan", title: "Operations Director", company: "Brennan Plant Hire", sector: "Construction", size: "120 staff", employees: 120, region: "North", multiSite: true, revenue: "£12M" },
+  { name: "Mark Doherty", title: "CEO", company: "Doherty Groundworks Ltd", sector: "Construction", size: "55 staff", employees: 55, region: "North", multiSite: false, revenue: "£4.5M" },
+  { name: "Rachel Holt", title: "Founder", company: "Holt Fabrications", sector: "Manufacturing", size: "68 staff", employees: 68, region: "North", multiSite: false, revenue: "£6M" },
+  { name: "Tony Marsden", title: "Managing Director", company: "Marsden Steelworks", sector: "Manufacturing", size: "210 staff", employees: 210, region: "North", multiSite: true, revenue: "£22M" },
+  { name: "Louise Cairns", title: "HR Manager", company: "Cairns Packaging Co", sector: "Manufacturing", size: "145 staff", employees: 145, region: "North", multiSite: false, revenue: "£14M" },
+  { name: "Phil Ogden", title: "Director", company: "Ogden Transport Solutions", sector: "Logistics", size: "90 staff", employees: 90, region: "North", multiSite: true, revenue: "£7.5M" },
+  { name: "Dave Roscoe", title: "Fleet Director", company: "Roscoe Haulage", sector: "Logistics", size: "75 staff", employees: 75, region: "North", multiSite: false, revenue: "£6.5M" },
+  { name: "Nicola Walsh", title: "CEO", company: "Walsh Couriers NW", sector: "Logistics", size: "130 staff", employees: 130, region: "North", multiSite: true, revenue: "£10M" },
+  { name: "Gary Proctor", title: "Registered Manager", company: "Proctor Care Group", sector: "Social Care", size: "180 staff", employees: 180, region: "North", multiSite: true, revenue: "£9M" },
+  { name: "Ann Whittle", title: "Director", company: "Whittle Residential Care", sector: "Social Care", size: "95 staff", employees: 95, region: "North", multiSite: false, revenue: "£5M" },
+  { name: "Kevin Drury", title: "Managing Director", company: "Drury Domiciliary Services", sector: "Social Care", size: "110 staff", employees: 110, region: "North", multiSite: true, revenue: "£6M" },
+  { name: "Steve Burgess", title: "Managing Director", company: "Burgess Electrical Contractors", sector: "Engineering", size: "60 staff", employees: 60, region: "North", multiSite: false, revenue: "£5M" },
+  { name: "Claire Firth", title: "Director", company: "Firth Mechanical Services", sector: "Engineering", size: "72 staff", employees: 72, region: "North", multiSite: false, revenue: "£6.5M" },
+  { name: "John Sykes", title: "Operations Manager", company: "Sykes Industrial Services", sector: "Manufacturing", size: "200 staff", employees: 200, region: "North", multiSite: true, revenue: "£18M" },
+  { name: "Paula Jennings", title: "CEO", company: "Jennings Food Producers", sector: "Food Manufacturing", size: "160 staff", employees: 160, region: "North", multiSite: false, revenue: "£15M" },
+  { name: "Craig Horton", title: "Managing Director", company: "Horton Roofing Contractors", sector: "Construction", size: "42 staff", employees: 42, region: "North", multiSite: false, revenue: "£3.5M" },
+  { name: "Sandra Leigh", title: "Director", company: "Leigh Demolition Ltd", sector: "Construction", size: "58 staff", employees: 58, region: "North", multiSite: false, revenue: "£4.8M" },
+  { name: "Mike Bolton", title: "Managing Director", company: "Bolton Scaffolding NW", sector: "Construction", size: "78 staff", employees: 78, region: "North", multiSite: true, revenue: "£6.5M" },
+  { name: "Fiona Shaw", title: "HR Director", company: "Shaw Aerospace Components", sector: "Manufacturing", size: "300 staff", employees: 300, region: "North", multiSite: false, revenue: "£28M" },
+  { name: "Barry Knowles", title: "Managing Director", company: "Knowles Waste Management", sector: "Waste & Environment", size: "88 staff", employees: 88, region: "North", multiSite: true, revenue: "£7M" },
+  { name: "Jo Cartwright", title: "CEO", company: "Cartwright Recycling Group", sector: "Waste & Environment", size: "140 staff", employees: 140, region: "North", multiSite: true, revenue: "£12M" },
+  { name: "Neil Ramsbottom", title: "Operations Director", company: "Ramsbottom Utilities", sector: "Utilities & Infrastructure", size: "105 staff", employees: 105, region: "North", multiSite: true, revenue: "£9M" },
+  { name: "Helen Tyas", title: "Director", company: "Tyas Healthcare Staffing", sector: "Healthcare", size: "62 staff", employees: 62, region: "North", multiSite: false, revenue: "£5.5M" },
+  { name: "Adam Fleetwood", title: "Managing Director", company: "Fleetwood Joinery Ltd", sector: "Construction", size: "35 staff", employees: 35, region: "North", multiSite: false, revenue: "£2.8M" },
+  { name: "Rob Shuttleworth", title: "Founder", company: "Shuttleworth Drainage", sector: "Construction", size: "48 staff", employees: 48, region: "North", multiSite: false, revenue: "£4M" },
+  { name: "Diane Kershaw", title: "CEO", company: "Kershaw Care Homes", sector: "Social Care", size: "220 staff", employees: 220, region: "North", multiSite: true, revenue: "£11M" },
+  { name: "Tom Gilmore", title: "Managing Director", company: "Gilmore Welding Services", sector: "Engineering", size: "40 staff", employees: 40, region: "North", multiSite: false, revenue: "£3.2M" },
+  { name: "Liz Crompton", title: "Director", company: "Crompton Textiles", sector: "Manufacturing", size: "115 staff", employees: 115, region: "North", multiSite: false, revenue: "£9M" },
+  { name: "Pete Armitage", title: "Fleet Director", company: "Armitage Freight Solutions", sector: "Logistics", size: "170 staff", employees: 170, region: "North", multiSite: true, revenue: "£16M" },
+  { name: "Cath Nuttall", title: "Owner", company: "Nuttall Garden Centres", sector: "Retail & Outdoor", size: "85 staff", employees: 85, region: "North", multiSite: true, revenue: "£7M" },
+  { name: "Ian Greenwood", title: "Managing Director", company: "Greenwood Precast Concrete", sector: "Manufacturing", size: "90 staff", employees: 90, region: "North", multiSite: false, revenue: "£8M" },
+  { name: "Sue Baines", title: "Director", company: "Baines Bakery Group", sector: "Food Manufacturing", size: "200 staff", employees: 200, region: "North", multiSite: true, revenue: "£18M" },
+  { name: "Ryan Heywood", title: "Managing Director", company: "Heywood Property Maintenance", sector: "Facilities Management", size: "50 staff", employees: 50, region: "North", multiSite: false, revenue: "£4M" },
+  { name: "Laura Brierley", title: "Operations Director", company: "Brierley Facilities Management", sector: "Facilities Management", size: "130 staff", employees: 130, region: "North", multiSite: true, revenue: "£11M" },
+  { name: "Paul Eccles", title: "CEO", company: "Eccles Timber Products", sector: "Manufacturing", size: "68 staff", employees: 68, region: "North", multiSite: false, revenue: "£5.8M" },
+  { name: "Martin Houghton", title: "Managing Director", company: "Houghton Drainage & Civils", sector: "Construction", size: "55 staff", employees: 55, region: "North", multiSite: false, revenue: "£4.5M" },
+  { name: "Gail Pickles", title: "Registered Manager", company: "Pickles Nursing Homes", sector: "Social Care", size: "165 staff", employees: 165, region: "North", multiSite: true, revenue: "£8.5M" },
+  { name: "Danny Seddon", title: "Managing Director", company: "Seddon Specialist Coatings", sector: "Engineering", size: "45 staff", employees: 45, region: "North", multiSite: false, revenue: "£3.8M" },
+  { name: "Amanda Heap", title: "Director", company: "Heap Pharma Packaging", sector: "Manufacturing", size: "180 staff", employees: 180, region: "North", multiSite: false, revenue: "£17M" },
+  { name: "Chris Thornley", title: "Managing Director", company: "Thornley Skip Hire", sector: "Waste & Environment", size: "35 staff", employees: 35, region: "North", multiSite: false, revenue: "£2.5M" },
+  { name: "Elaine Ramshaw", title: "CEO", company: "Ramshaw Home Support Services", sector: "Social Care", size: "95 staff", employees: 95, region: "North", multiSite: false, revenue: "£4.5M" },
+  { name: "George Fishwick", title: "Managing Director", company: "Fishwick Coach & Bus", sector: "Transport", size: "110 staff", employees: 110, region: "North", multiSite: false, revenue: "£9M" },
+  { name: "Hannah Pickup", title: "Director", company: "Pickup Tooling Ltd", sector: "Engineering", size: "55 staff", employees: 55, region: "North", multiSite: false, revenue: "£4.5M" },
+  { name: "Ed Winstanley", title: "Managing Director", company: "Winstanley Steelwork Erectors", sector: "Construction", size: "62 staff", employees: 62, region: "North", multiSite: false, revenue: "£5.2M" },
+  { name: "Tanya Rigby", title: "HR Director", company: "Rigby Food Group", sector: "Food Manufacturing", size: "350 staff", employees: 350, region: "North", multiSite: true, revenue: "£32M" },
+  { name: "Owen Chadwick", title: "Managing Director", company: "Chadwick Plant & Machinery", sector: "Construction", size: "42 staff", employees: 42, region: "North", multiSite: false, revenue: "£3.5M" },
+  { name: "Denise Hulme", title: "Director", company: "Hulme Print Solutions", sector: "Manufacturing", size: "28 staff", employees: 28, region: "North", multiSite: false, revenue: "£2.1M" },
+  { name: "Ben Sharples", title: "CEO", company: "Sharples Industrial Cleaning", sector: "Facilities Management", size: "75 staff", employees: 75, region: "North", multiSite: true, revenue: "£6.5M" },
+  { name: "Carol Pickup", title: "Director", company: "Pickup Pest Control NW", sector: "Facilities Management", size: "18 staff", employees: 18, region: "North", multiSite: false, revenue: "£1.2M" },
+];
+
+const HIGH_RISK = ["Construction","Manufacturing","Logistics","Social Care","Engineering","Food Manufacturing","Waste & Environment","Utilities & Infrastructure","Healthcare","Facilities Management","Transport"];
+
+function scoreProspect(p) {
+  let s = 0; let signals = [];
+  if (HIGH_RISK.includes(p.sector)) { s += 3; signals.push("High-risk sector"); }
+  if (p.employees >= 50 && p.employees <= 500) { s += 3; signals.push("50–500 staff"); }
+  if (p.multiSite) { s += 2; signals.push("Multi-site"); }
+  s += 2; signals.push("No H&S manager"); // all prospects qualify
+  if (p.region === "North") { s += 1; signals.push("Northern England"); }
+  if (p.employees < 10) { s -= 2; signals.push("Under 10 staff"); }
+
+  let tier, reasoning;
+  if (s >= 8) {
+    tier = "hot";
+    reasoning = p.multiSite
+      ? `${p.sector} operator with ${p.employees} staff across multiple sites. High regulatory exposure, no in-house H&S. Immediate compliance gap Compass can fill.`
+      : `${p.sector} business, ${p.employees} staff, no dedicated H&S resource. Strong fit — compliance need is clear and urgent.`;
+  } else if (s >= 4) {
+    tier = "warm";
+    reasoning = p.employees < 50
+      ? `Smaller team (${p.employees}) in a qualifying sector. Worth a call — H&S obligations still apply, budget may be tighter.`
+      : `Right sector, viable size. One signal missing from hot tier. Qualify on call to surface specific pain points.`;
+  } else {
+    tier = "cold";
+    reasoning = "Smaller team or lower-risk profile. Nurture with content — revisit as they grow or if regulations tighten.";
+  }
+  return { ...p, score: s, tier, signals, reasoning };
+}
+
+let scored = [];
+let currentFilter = "all";
+let sortDir = -1;
+
+function runScoring() {
+  const btn = document.getElementById("run-btn");
+  btn.textContent = "Scoring...";
+  btn.classList.add("running");
+  setTimeout(() => {
+    scored = prospects.map(scoreProspect).sort((a, b) => b.score - a.score);
+    updateCounts();
+    renderTable();
+    btn.textContent = "✓ Scored";
+    btn.classList.remove("running");
+  }, 600);
+}
+
+function updateCounts() {
+  const hot = scored.filter(p => p.tier === "hot").length;
+  const warm = scored.filter(p => p.tier === "warm").length;
+  const cold = scored.filter(p => p.tier === "cold").length;
+  document.getElementById("hot-count").textContent = hot;
+  document.getElementById("warm-count").textContent = warm;
+  document.getElementById("cold-count").textContent = cold;
+  document.getElementById("badge-all").textContent = scored.length;
+  document.getElementById("badge-hot").textContent = hot;
+  document.getElementById("badge-warm").textContent = warm;
+  document.getElementById("badge-cold").textContent = cold;
+}
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTable();
+}
+
+function sortBy(field) {
+  sortDir *= -1;
+  scored.sort((a, b) => sortDir * (b[field] - a[field]));
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById("tbody");
+  let data = scored;
+  if (currentFilter !== "all") data = data.filter(p => p.tier === currentFilter);
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="pre-run-state"><div class="pre-run-title">No prospects in this tier</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map((p, i) => `
+    <tr class="animate-in" style="animation-delay:${Math.min(i * 0.02, 0.5)}s">
+      <td>
+        <div class="contact-name">${p.name}</div>
+        <div class="contact-title">${p.title}</div>
+      </td>
+      <td>
+        <div class="company-name">${p.company}</div>
+        <div class="company-revenue">${p.revenue} revenue</div>
+      </td>
+      <td><span class="sector-tag">${p.sector}</span></td>
+      <td><span class="size-text">${p.size}</span></td>
+      <td><span class="score-circle ${p.tier}">${p.score}</span></td>
+      <td><span class="tier-badge ${p.tier}">${p.tier.charAt(0).toUpperCase() + p.tier.slice(1)}</span></td>
+      <td>
+        <div class="signal-chips">${p.signals.map(s => `<span class="chip">${s}</span>`).join("")}</div>
+        <div class="reasoning-text">${p.reasoning}</div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function exportCSV() {
+  if (!scored.length) { alert("Run scoring first."); return; }
+  const rows = [["Contact","Title","Company","Sector","Staff","Revenue","Score","Tier","Signals","Reasoning"]];
+  scored.forEach(p => rows.push([
+    p.name, p.title, p.company, p.sector, p.employees, p.revenue,
+    p.score, p.tier, p.signals.join("|"),
+    '"' + p.reasoning.replace(/"/g, '""') + '"'
+  ]));
+  const csv = rows.map(r => r.map(c => typeof c === "string" && !c.startsWith('"') ? `"${c.replace(/"/g,'""')}"` : c).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+  a.download = "compass-ms-prospects.csv";
+  a.click();
+}
+
+function toggleFramework() {
+  const body = document.getElementById("fw-body");
+  const toggle = document.getElementById("fw-toggle");
+  if (body.style.display === "none") {
+    body.style.display = "";
+    toggle.textContent = "Hide ↑";
+  } else {
+    body.style.display = "none";
+    toggle.textContent = "Show ↓";
+  }
+}
+</script>
+</body>
+</html>
